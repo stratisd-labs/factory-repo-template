@@ -1,0 +1,29 @@
+# Labels the factory uses. The sync-labels workflow creates or updates them on
+# every push to main that changes this file. Labels not listed here are left alone.
+- name: spec
+  color: "5319e7"
+  description: A feature spec, written by the Planner
+- name: ticket
+  color: "1d76db"
+  description: One buildable slice of a spec
+- name: bug
+  color: "d73a4a"
+  description: Something doesn't work as it should
+- name: ready-for-agent
+  color: "0e8a16"
+  description: Spec published and ready to build
+- name: size:S
+  color: "c2e0c6"
+  description: One ticket, a few files
+- name: size:M
+  color: "fef2c0"
+  description: A few dependent tickets
+- name: size:L
+  color: "f9d0c4"
+  description: Many independent tickets
+- name: frontend
+  color: "bfdadc"
+  description: Changes the UI; the Reviewer records a video
+- name: blocked
+  color: "b60205"
+  description: Failed review twice; waiting for a human

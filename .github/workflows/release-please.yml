@@ -1,0 +1,37 @@
+# Opt-in: does nothing until you set the repository variable RELEASE_PLEASE=true
+# (Settings > Secrets and variables > Actions > Variables).
+#
+# When on, it keeps a release PR open that bumps the version and updates
+# CHANGELOG.md from the Conventional Commits on main. Merging it tags a release.
+# Configure the release type in release-please-config.json.
+#
+# Acts as a GitHub App (see README, "GitHub App"), so the release PR it opens
+# triggers CI like any other PR. Needs vars.CI_APP_CLIENT_ID and secrets.CI_APP_PRIVATE_KEY.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    if: vars.RELEASE_PLEASE == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

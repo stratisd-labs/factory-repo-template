@@ -1,0 +1,46 @@
+# Used by the Planner (to-tickets) for each ticket of a spec.
+name: Ticket
+description: One buildable slice of a spec.
+title: "ticket: "
+labels: ["ticket"]
+body:
+  - type: input
+    id: spec
+    attributes:
+      label: Spec
+      description: "The parent spec: #N, or owner/repo#N if it lives in another repo."
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What to build
+      description: The behaviour this ticket adds, end to end.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Testable, one per line.
+    validations:
+      required: true
+
+  - type: input
+    id: blocked-by
+    attributes:
+      label: Blocked by
+      description: "Tickets that must land first, e.g. #12, owner/repo#3. Empty if none."
+
+  - type: dropdown
+    id: frontend
+    attributes:
+      label: Frontend
+      description: Does this ticket change the UI?
+      options:
+        - "false"
+        - "true"
+    validations:
+      required: true

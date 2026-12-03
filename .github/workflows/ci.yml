@@ -1,0 +1,58 @@
+# Runs scripts/check.sh: the same checks the Reviewer runs before approving.
+# Change the checks in scripts/check.sh, not here. Change this file only to
+# set up a toolchain the script needs.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # ── Node: runs when package.json exists ──
+      - name: Set up Node (from .nvmrc)
+        if: hashFiles('package.json') != '' && hashFiles('.nvmrc') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Set up Node (LTS)
+        if: hashFiles('package.json') != '' && hashFiles('.nvmrc') == ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Install Node dependencies
+        if: hashFiles('package.json') != ''
+        run: |
+          if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile
+          elif [ -f yarn.lock ]; then corepack enable && yarn install --immutable
+          elif [ -f bun.lock ] || [ -f bun.lockb ]; then npm install -g bun && bun install --frozen-lockfile
+          elif [ -f package-lock.json ]; then npm ci
+          else npm install
+          fi
+
+      # ── .NET: runs when a solution or project exists ──
+      - name: Set up .NET (from global.json)
+        if: hashFiles('*.sln', '*.slnx', '*.csproj') != '' && hashFiles('global.json') != ''
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Set up .NET
+        if: hashFiles('*.sln', '*.slnx', '*.csproj') != '' && hashFiles('global.json') == ''
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check
+        run: scripts/check.sh

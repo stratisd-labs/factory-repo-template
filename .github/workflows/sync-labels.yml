@@ -1,0 +1,42 @@
+# Creates or updates the labels in .github/labels.yml.
+# GitHub templates copy files, not labels: run this once by hand in every new
+# repo (Actions > Sync labels > Run workflow). After that it runs whenever
+# labels.yml changes on main. Labels not in the file are left alone.
+#
+# Acts as a GitHub App (see README, "GitHub App").
+# Needs vars.CI_APP_CLIENT_ID and secrets.CI_APP_PRIVATE_KEY.
+name: Sync labels
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/labels.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          permission-issues: write
+
+      - name: Create or update labels
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          yq -o=json '.' .github/labels.yml | jq -c '.[]' | while read -r label; do
+            name="$(jq -r '.name' <<< "$label")"
+            color="$(jq -r '.color' <<< "$label")"
+            description="$(jq -r '.description // ""' <<< "$label")"
+            gh label create "$name" --color "$color" --description "$description" --force
+            echo "synced: $name"
+          done

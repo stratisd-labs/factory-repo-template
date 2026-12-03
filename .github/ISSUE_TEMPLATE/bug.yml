@@ -1,0 +1,41 @@
+name: Bug
+description: Something that doesn't work as it should.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Version, browser, OS, or the environment it happened in.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: text

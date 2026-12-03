@@ -1,0 +1,85 @@
+# Used by the Planner (to-spec) for every spec. The size and frontend fields
+# match the Planner's prompt: rename them in both places or neither.
+name: Spec
+description: A feature or change, written so an agent can build and review it.
+title: "spec: "
+labels: ["spec"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What's wrong or missing today, and for whom.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solution
+      description: What changes, at the level of behaviour. No file paths, no code.
+    validations:
+      required: true
+
+  - type: textarea
+    id: user-stories
+    attributes:
+      label: User stories
+      description: "One per line: As a <who>, I want <what>, so that <why>. Each one must be testable: the Reviewer checks every one."
+    validations:
+      required: true
+
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints
+      description: Hard limits from CLAUDE.md and the ADRs that apply here.
+
+  - type: textarea
+    id: implementation-decisions
+    attributes:
+      label: Implementation decisions
+      description: Decisions made while grilling that the Coder must follow. Behaviour and boundaries, not code.
+
+  - type: textarea
+    id: testing-decisions
+    attributes:
+      label: Testing decisions
+      description: What must be tested and how. The Reviewer passes or fails each one with evidence.
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this spec deliberately doesn't do.
+
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: "S: one ticket, a few files. M: a few dependent tickets. L: many independent tickets."
+      options:
+        - S
+        - M
+        - L
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frontend
+    attributes:
+      label: Frontend
+      description: Does any ticket change the UI? If yes, the Reviewer records a video.
+      options:
+        - "false"
+        - "true"
+    validations:
+      required: true
+
+  - type: textarea
+    id: tickets
+    attributes:
+      label: Tickets
+      description: Filled in by to-tickets. One line per ticket, in build order.
