@@ -50,7 +50,7 @@ The committed `.claude/settings.json` turns the plugins on for everyone; the boo
 
 ### In Orca
 
-1. Add the repo and set its **Setup Script** to `scripts/worktree-setup.sh`. New worktrees then reuse the main checkout's dependencies instead of installing them again.
+1. Add the repo and set its **Setup Script** to `scripts/worktree-setup.sh`. New worktrees then reuse the main checkout's dependencies instead of installing them again. **On Windows**, set it to `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\worktree-setup.ps1` instead (Orca stores a Setup Script as a command line, and a bare `.ps1` path doesn't run). It runs the factory's `orca-worktree-setup.ps1` from `%USERPROFILE%\bin` (or from `ORCA_FACTORY_BIN`), and skips quietly if that file isn't there.
 2. Add the repo to its project's room, `<project> build`, with `Planner`, `Coder` and `Reviewer`. One room per project: a project with several repos shares one room.
 3. Start a task: `@Planner [<project>] <what you want>`.
 
@@ -155,13 +155,14 @@ In an organization, set both once at the organization level (Settings › Secret
 │   ├── bootstrap.sh                # installs the skill plugins on this machine
 │   ├── bootstrap.ps1               # the same, for Windows
 │   ├── tests/                      # tests for the Windows scripts: pwsh scripts/tests/run.ps1
-│   └── worktree-setup.sh           # Orca Setup Script
+│   ├── worktree-setup.sh           # Orca Setup Script
+│   └── worktree-setup.ps1          # the same, for Windows
 └── .gitignore
 ```
 
 ### Removing the factory
 
-Delete this section, `.claude/settings.json`, `scripts/bootstrap.sh`, `scripts/bootstrap.ps1`, `scripts/tests/` and `scripts/worktree-setup.sh`. Everything else is ordinary project setup and works without the bots.
+Delete this section, `.claude/settings.json`, `scripts/bootstrap.sh`, `scripts/bootstrap.ps1`, `scripts/tests/`, `scripts/worktree-setup.sh` and `scripts/worktree-setup.ps1`. Everything else is ordinary project setup and works without the bots.
 
 ---
 
