@@ -37,7 +37,16 @@ claude                      # open once in the repo, accept the trust prompt, th
 ./scripts/bootstrap.sh      # installs the skill plugins for this project
 ```
 
-The committed `.claude/settings.json` turns the plugins on for everyone; `bootstrap.sh` downloads them on this machine. Claude Code applies the project's plugin settings only after you trust the folder, which is why `claude` runs first.
+**On Windows**, run the PowerShell version instead (Windows PowerShell 5.1 or PowerShell 7, nothing extra to install). It does the same and is safe to re-run:
+
+```powershell
+claude                                  # open once in the repo, accept the trust prompt, then exit
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
+```
+
+The Windows path is not yet tested on a real Windows machine. The factory's [Windows setup guide](https://github.com/stratisd-labs/orca-software-factory/blob/main/docs/windows-setup.md) covers the rest of the setup.
+
+The committed `.claude/settings.json` turns the plugins on for everyone; the bootstrap script downloads them on this machine. Claude Code applies the project's plugin settings only after you trust the folder, which is why `claude` runs first.
 
 ### In Orca
 
@@ -144,13 +153,15 @@ In an organization, set both once at the organization level (Settings › Secret
 ├── scripts/
 │   ├── check.sh                    # build, lint, typecheck, test
 │   ├── bootstrap.sh                # installs the skill plugins on this machine
+│   ├── bootstrap.ps1               # the same, for Windows
+│   ├── tests/                      # tests for the Windows scripts: pwsh scripts/tests/run.ps1
 │   └── worktree-setup.sh           # Orca Setup Script
 └── .gitignore
 ```
 
 ### Removing the factory
 
-Delete this section, `.claude/settings.json`, `scripts/bootstrap.sh` and `scripts/worktree-setup.sh`. Everything else is ordinary project setup and works without the bots.
+Delete this section, `.claude/settings.json`, `scripts/bootstrap.sh`, `scripts/bootstrap.ps1`, `scripts/tests/` and `scripts/worktree-setup.sh`. Everything else is ordinary project setup and works without the bots.
 
 ---
 
