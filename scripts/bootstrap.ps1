@@ -73,6 +73,20 @@ foreach ($entry in $plugins) {
 Write-Output ''
 try { & claude plugin list 2>$null } catch { }
 Write-Output ''
+
+# The Chrome DevTools MCP server (.mcp.json) needs Node.js (npx) and Google Chrome.
+# Missing either one is a warning, not a failure: the plugins above are installed.
+if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
+  Say 'warning: npx not found. The chrome-devtools MCP server (.mcp.json) needs Node.js: install it from https://nodejs.org'
+}
+$chromeFound = $false
+if ($env:CHROME_PATH -and (Test-Path -LiteralPath $env:CHROME_PATH)) { $chromeFound = $true }
+foreach ($base in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LocalAppData)) {
+  if ($base -and (Test-Path -LiteralPath (Join-Path $base 'Google\Chrome\Application\chrome.exe'))) { $chromeFound = $true }
+}
+if (-not $chromeFound) {
+  Say 'warning: Google Chrome not found. The chrome-devtools MCP server (.mcp.json) needs it: install it from https://www.google.com/chrome'
+}
 Say 'done. If you use the Orca factory and these plugins are new on this machine,'
 Say 'follow the factory''s Windows setup guide so the bots get them too:'
 Say $windowsGuide

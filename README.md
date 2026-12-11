@@ -48,6 +48,28 @@ The Windows path is not yet tested on a real Windows machine. The factory's [Win
 
 The committed `.claude/settings.json` turns the plugins on for everyone; the bootstrap script downloads them on this machine. Claude Code applies the project's plugin settings only after you trust the folder, which is why `claude` runs first.
 
+### Chrome DevTools MCP (for the Reviewer)
+
+The root `.mcp.json` adds the [Chrome DevTools MCP server](https://github.com/ChromeDevTools/chrome-devtools-mcp), and `.claude/settings.json` pre-approves it (`enabledMcpjsonServers`), so an unattended bot never stops on Claude Code's "approve this project MCP server?" prompt. The Reviewer uses it to open the changed screens in a real Chrome, compare them with the design, and read console errors and performance. Every project made from this template has it with no per-bot setup.
+
+- **Needs:** Node.js (it runs through `npx`) and Google Chrome on the computer. `bootstrap.sh` and `bootstrap.ps1` warn, without failing, when either is missing.
+- **Trust first:** like the plugin settings, the approval applies only after you trust the folder, so run `claude` in the repo once and accept the prompt.
+- **It can see everything in the browser it controls**, including pages you are signed in to and their data. Don't leave it pointed at a browser profile with sessions you wouldn't want an agent to read.
+- **A project made before this change:** add the same two settings. Create `.mcp.json` at the repo root:
+
+  ```json
+  {
+    "mcpServers": {
+      "chrome-devtools": {
+        "command": "npx",
+        "args": ["-y", "chrome-devtools-mcp@latest"]
+      }
+    }
+  }
+  ```
+
+  and add `"enabledMcpjsonServers": ["chrome-devtools"]` to the top level of `.claude/settings.json`. Then check with `claude mcp list`: `chrome-devtools` should say `Connected`, not `Pending approval`.
+
 ### In Orca
 
 1. Add the repo and set its **Setup Script** to `scripts/worktree-setup.sh`. New worktrees then reuse the main checkout's dependencies instead of installing them again. **On Windows**, set it to `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\worktree-setup.ps1` instead (Orca stores a Setup Script as a command line, and a bare `.ps1` path doesn't run). It runs the factory's `orca-worktree-setup.ps1` from `%USERPROFILE%\bin` (or from `ORCA_FACTORY_BIN`), and skips quietly if that file isn't there.
@@ -62,7 +84,8 @@ The committed `.claude/settings.json` turns the plugins on for everyone; the boo
 | `GLOSSARY.md`, `docs/adr/` | Planner | Domain terms and past decisions. The Planner updates them while grilling you. |
 | `.github/ISSUE_TEMPLATE/` | Planner | Structure and labels of every spec, ticket and bug |
 | `.claude/skills/` | Coder, Reviewer | This project's coding conventions. They win over the plugins' generic skills. |
-| `.claude/settings.json` | all | Which skill plugins the project uses |
+| `.claude/settings.json` | all | Which skill plugins the project uses, and that the Chrome DevTools MCP server is pre-approved |
+| `.mcp.json` | Reviewer | The Chrome DevTools MCP server, for checking built UI in a real Chrome |
 | `scripts/check.sh` | Reviewer, CI | The one definition of "the checks pass" |
 | `.github/pull_request_template.md` | Coder | Shape of every PR |
 
@@ -127,6 +150,7 @@ In an organization, set both once at the organization level (Settings › Secret
 .
 ├── README.md
 ├── CLAUDE.md                       # stack, commands, hard limits, rules for agents
+├── .mcp.json                       # Chrome DevTools MCP server (for the Reviewer)
 ├── GLOSSARY.md                     # domain terms, kept by grill-with-docs
 ├── release-please-config.json      # release type (used only when releases are on)
 ├── .release-please-manifest.json   # current version
@@ -134,7 +158,7 @@ In an organization, set both once at the organization level (Settings › Secret
 │   └── adr/
 │       └── 0000-template.md
 ├── .claude/
-│   ├── settings.json               # mattpocock + addyosmani skill plugins
+│   ├── settings.json               # mattpocock + addyosmani skill plugins, MCP pre-approval
 │   └── skills/
 │       └── README.md               # what belongs here
 ├── .github/
@@ -162,7 +186,7 @@ In an organization, set both once at the organization level (Settings › Secret
 
 ### Removing the factory
 
-Delete this section, `.claude/settings.json`, `scripts/bootstrap.sh`, `scripts/bootstrap.ps1`, `scripts/tests/`, `scripts/worktree-setup.sh` and `scripts/worktree-setup.ps1`. Everything else is ordinary project setup and works without the bots.
+Delete this section, `.claude/settings.json`, `.mcp.json`, `scripts/bootstrap.sh`, `scripts/bootstrap.ps1`, `scripts/tests/`, `scripts/worktree-setup.sh` and `scripts/worktree-setup.ps1`. Everything else is ordinary project setup and works without the bots.
 
 ---
 

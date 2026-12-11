@@ -174,4 +174,60 @@ Test-Case 're-running after a full install installs nothing more' {
   Assert-Equal @(Get-Calls $s | Where-Object { $_ -like 'plugin install*' }).Count $before 'install calls after the second run'
 }
 
+# A PATH with only git and the stub `claude`, so npx (Node.js) is not found.
+function New-NoNodePath($S) {
+  $only = Join-Path $S.Work 'no-node'
+  New-Item -ItemType Directory -Path $only | Out-Null
+  & ln -s (Get-Command git).Source (Join-Path $only 'git')
+  & ln -s (Join-Path $S.Bin 'claude') (Join-Path $only 'claude')
+  return $only
+}
+
+Test-Case 'warns, and still succeeds, when npx is missing' {
+  $s = New-Setup
+  $r = Invoke-Bootstrap $s @{ PATH = (New-NoNodePath $s) }
+  Assert-Equal $r.ExitCode 0 "exit code (stderr: $($r.Err))"
+  Assert-Match $r.Out 'bootstrap: warning: npx not found\. The chrome-devtools MCP server \(\.mcp\.json\) needs Node\.js' 'npx warning'
+}
+
+Test-Case 'does not warn about npx when it is installed' {
+  $s = New-Setup
+  New-ClaudeStub $s.Bin
+  $npx = Join-Path $s.Bin 'npx'
+  [System.IO.File]::WriteAllText($npx, "#!/bin/sh`nexit 0`n")
+  & chmod +x $npx
+  $r = Invoke-Bootstrap $s
+  Assert-Equal $r.ExitCode 0 "exit code (stderr: $($r.Err))"
+  Assert-True (-not ($r.Out -match 'npx not found')) 'unexpected npx warning'
+}
+
+Test-Case 'warns, and still succeeds, when Chrome is missing' {
+  $s = New-Setup
+  $r = Invoke-Bootstrap $s @{ CHROME_PATH = (Join-Path $s.Work 'no-such-chrome') }
+  Assert-Equal $r.ExitCode 0 "exit code (stderr: $($r.Err))"
+  Assert-Match $r.Out 'bootstrap: warning: Google Chrome not found\. The chrome-devtools MCP server' 'Chrome warning'
+  Assert-Match $r.Out 'already installed|installing' 'the plugins were still handled'
+}
+
+Test-Case 'does not warn about Chrome when CHROME_PATH points at a file' {
+  $s = New-Setup
+  $chrome = Join-Path $s.Work 'chrome.exe'
+  [System.IO.File]::WriteAllText($chrome, 'x')
+  $r = Invoke-Bootstrap $s @{ CHROME_PATH = $chrome }
+  Assert-Equal $r.ExitCode 0 "exit code (stderr: $($r.Err))"
+  Assert-True (-not ($r.Out -match 'Google Chrome not found')) 'unexpected Chrome warning'
+}
+
+Test-Case 'the project MCP config and settings match what the bootstrap warnings talk about' {
+  $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+  $mcp = Get-Content -Raw -LiteralPath (Join-Path $root '.mcp.json') | ConvertFrom-Json
+  Assert-Equal $mcp.mcpServers.'chrome-devtools'.command 'npx' 'command'
+  Assert-Equal ($mcp.mcpServers.'chrome-devtools'.args -join ' ') '-y chrome-devtools-mcp@latest' 'args'
+  Assert-Equal @($mcp.mcpServers.PSObject.Properties).Count 1 'only the chrome-devtools server'
+  $settings = Get-Content -Raw -LiteralPath (Join-Path $root '.claude/settings.json') | ConvertFrom-Json
+  Assert-True (@($settings.enabledMcpjsonServers) -contains 'chrome-devtools') 'the server is pre-approved'
+  Assert-True ($null -ne $settings.enabledPlugins.'mattpocock-skills@claude-plugins-official') 'plugin settings kept'
+  Assert-True ($null -ne $settings.extraKnownMarketplaces.'addy-agent-skills') 'marketplace settings kept'
+}
+
 Complete-Tests

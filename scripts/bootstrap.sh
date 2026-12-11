@@ -46,5 +46,20 @@ done
 echo
 claude plugin list 2>/dev/null || true
 echo
+
+# The Chrome DevTools MCP server (.mcp.json) needs Node.js (npx) and Google Chrome.
+# Missing either one is a warning, not a failure: the plugins above are installed.
+if ! command -v npx >/dev/null; then
+  say "warning: npx not found. The chrome-devtools MCP server (.mcp.json) needs Node.js: install it from https://nodejs.org"
+fi
+chrome_found=""
+[[ -n "${CHROME_PATH:-}" && -e "$CHROME_PATH" ]] && chrome_found=1
+[[ -d "/Applications/Google Chrome.app" || -d "$HOME/Applications/Google Chrome.app" ]] && chrome_found=1
+for c in google-chrome google-chrome-stable chromium chromium-browser; do
+  command -v "$c" >/dev/null && chrome_found=1
+done
+if [[ -z "$chrome_found" ]]; then
+  say "warning: Google Chrome not found. The chrome-devtools MCP server (.mcp.json) needs it: install it from https://www.google.com/chrome"
+fi
 say "done. If you use the Orca factory and these plugins are new on this machine,"
 say "run ./scripts/install.sh in orca-software-factory so the bots get them too."
